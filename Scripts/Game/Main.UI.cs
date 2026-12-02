@@ -8,7 +8,8 @@ public partial class Main
 	private Label _health, _energy, _status, _roomName, _objective, _bossText;
 	private Label[] _skillLabels = new Label[3], _itemLabels = new Label[3];
 	private ProgressBar _healthBar, _energyBar, _bossBar; private int _assignSlot;
-	private readonly SystemFont _serif = new() { FontNames = new[] { "Georgia", "Times New Roman" } };
+	private readonly SystemFont _headingFont = new() { FontNames = new[] { "Bahnschrift", "Segoe UI", "sans-serif" }, FontWeight = 700 };
+	private readonly SystemFont _bodyFont = new() { FontNames = new[] { "Segoe UI", "Arial", "sans-serif" } };
 	private void ResetUi()
 	{
 		if (_ui != null)
@@ -17,17 +18,17 @@ public partial class Main
 			_ui.QueueFree();
 		}
 		_ui = new Control { Size = new Vector2(1280, 720), MouseFilter = Control.MouseFilterEnum.Ignore };
+		_ui.Theme = new Theme { DefaultFont = _bodyFont };
 		_uiLayer.AddChild(_ui);
 		_toastLabel = Text("", 40, 678, 1200, 14, Gold);
 		_toastLabel.HorizontalAlignment = HorizontalAlignment.Center;
 	}
-	private Label Text(string text, float x, float y, float width, int size = 18, Color? color = null, bool serif = false)
+	private Label Text(string text, float x, float y, float width, int size = 18, Color? color = null, bool heading = false)
 	{
 		var label = new Label { Text = text, Position = new Vector2(x, y), Size = new Vector2(width, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color ?? new Color("d5ddda"));
-		if (serif)
-			label.AddThemeFontOverride("font", _serif);
+		label.AddThemeColorOverride("font_color", color ?? new Color("e1eafb"));
+		label.AddThemeFontOverride("font", heading ? _headingFont : _bodyFont);
 		_ui.AddChild(label);
 		label.SetDeferred(Control.PropertyName.Size, new Vector2(width, 0));
 		return label;
@@ -42,11 +43,12 @@ public partial class Main
 	private Button Button(string caption, float x, float y, float w, Action action, float h = 42, bool primary = false)
 	{
 		var button = new Button { Text = caption, Position = new Vector2(x, y), Size = new Vector2(w, h), MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+		button.AddThemeFontOverride("font", _headingFont);
 		button.AddThemeFontSizeOverride("font_size", 15);
-		button.AddThemeColorOverride("font_color", primary ? new Color("111922") : new Color("d8ddcd"));
-		button.AddThemeStyleboxOverride("normal", Box(primary ? Gold : new Color("15232d"), primary ? Gold : new Color("475754")));
-		button.AddThemeStyleboxOverride("hover", Box(primary ? new Color("ead3a7") : new Color("293b40"), Gold));
-		button.AddThemeStyleboxOverride("pressed", Box(new Color("637d75"), Gold));
+		button.AddThemeColorOverride("font_color", primary ? new Color("111922") : new Color("dce8ff"));
+		button.AddThemeStyleboxOverride("normal", Box(primary ? Gold : new Color("17233e"), primary ? Gold : new Color("445a80")));
+		button.AddThemeStyleboxOverride("hover", Box(primary ? new Color("a3f3ef") : new Color("293758"), Gold));
+		button.AddThemeStyleboxOverride("pressed", Box(new Color("408da8"), Gold));
 		button.AddThemeStyleboxOverride("focus", Box(new Color(0, 0, 0, 0), Gold, 2));
 		button.Pressed += action;
 		_ui.AddChild(button);
@@ -75,8 +77,8 @@ public partial class Main
 		}
 		ResetUi();
 		Text("AN ACTION ADVENTURE ABOUT LOSS & HOPE", 76, 102, 570, 13, Gold);
-		Text("Beyond\nthe Goodbye", 70, 145, 690, 66, new Color("eee5ce"), true);
-		Text("Carry what matters.\nLeave the darkness behind.", 78, 332, 430, 20, new Color("aebbb9"));
+		Text("Beyond\nthe Goodbye", 70, 145, 690, 62, new Color("edf4ff"), true);
+		Text("Carry what matters.\nLeave the darkness behind.", 78, 332, 430, 20, new Color("b1c4e3"));
 		Button("Begin a new journey", 78, 427, 310, ShowClassSelection, 48, true);
 		Button("Continue your journey", 78, 488, 310, ContinueRun, 48).Disabled = !SaveStore.Exists;
 		Button("Settings", 78, 551, 146, () => ShowSettings(false), 38);
@@ -97,14 +99,14 @@ public partial class Main
 			int pick = i;
 			var c = GameData.Classes[i];
 			float x = 70 + i * 383;
-			Panel(x, 155, 357, 379, i == _selectedClass ? new Color("22332f") : new Color("121e28"));
+			Panel(x, 155, 357, 379, i == _selectedClass ? new Color("263655") : new Color("121e28"));
 			var sprite = new AnimatedSprite2D { SpriteFrames = GameData.GetFrames(c.Id), Position = new Vector2(x + 176, 235), Scale = new Vector2(2, 2), Material = Cosmetics.Material(new SaveData { Palette = _selectedPalette }) };
 			sprite.Play("idle");
 			_ui.AddChild(sprite);
 			Text(c.Name, x + 22, 291, 310, 27, Gold, true);
 			Text(c.Weapon + " / " + c.MaxHealth + " HP", x + 22, 332, 310, 15);
 			Text(c.Passive + ": " + c.PassiveDescription, x + 22, 368, 307, 14, Muted);
-			Text(string.Join(" / ", c.Skills.Select(s => s.Name)), x + 22, 425, 310, 13, new Color("bcc6c0"));
+			Text(string.Join(" / ", c.Skills.Select(s => s.Name)), x + 22, 425, 310, 13, new Color("b6c9ed"));
 			Button(i == _selectedClass ? "Selected" : "Choose " + c.Name, x + 22, 476, 313, () => { _selectedClass = pick; ShowClassSelection(); }, 38, i == _selectedClass);
 		}
 		Text("OUTFIT PALETTE", 74, 557, 170, 12, Muted);
@@ -123,7 +125,7 @@ public partial class Main
 		NewRun(GameData.Classes[_selectedClass].Id, _selectedPalette);
 		Modal("The broken watch", "prologue");
 		Text("One more moment. That is all you wanted.", 151, 172, 950, 26, Gold, true);
-		Text("Someone you love has died. Their watch has stopped, but you still carry it.\n\nBeyond your home, a lantern burns at the entrance to a forgotten house. They say its deepest rooms hold a way to turn back time.\n\nYou have brought a weapon, a little courage, and a promise you do not yet know how to keep.", 153, 246, 905, 21, new Color("cbd2c9"));
+		Text("Someone you love has died. Their watch has stopped, but you still carry it.\n\nBeyond your home, a lantern burns at the entrance to a forgotten house. They say its deepest rooms hold a way to turn back time.\n\nYou have brought a weapon, a little courage, and a promise you do not yet know how to keep.", 153, 246, 905, 21, new Color("d2def4"));
 		Button("Follow the lantern", 152, 548, 400, Resume, 48, true);
 	}
 	private void ShowAppearance()
@@ -231,14 +233,14 @@ public partial class Main
 		ResetUi();
 		Text("BEYOND THE GOODBYE", 34, 26, 370, 22, Gold, true);
 		Text("CHAPTER " + (Run.Level + 1).ToString("00") + " / " + GameData.Levels[Run.Level].Name.ToUpper(), 34, 66, 650, 12, Muted);
-		_roomName = Text(Room.Name, 320, 75, 640, 20, new Color("d8decf"), true);
+		_roomName = Text(Room.Name, 320, 75, 640, 20, new Color("d5e0ff"), true);
 		_roomName.HorizontalAlignment = HorizontalAlignment.Center;
 		Text(Hero.Def.Name, 37, 138, 250, 30, Gold, true);
 		Text(Hero.Def.Weapon, 39, 179, 240, 14, Muted);
 		_health = Text("", 39, 221, 230, 14);
-		_healthBar = Bar(39, 249, 239, 10, new Color("bf816f"));
+		_healthBar = Bar(39, 249, 239, 10, new Color("ed718f"));
 		_energy = Text("", 39, 281, 240, 14);
-		_energyBar = Bar(39, 309, 239, 8, new Color("7da6b8"));
+		_energyBar = Bar(39, 309, 239, 8, new Color("58cfe2"));
 		_status = Text("", 39, 349, 240, 15);
 		Text(Hero.Def.Passive.ToUpper(), 39, 466, 240, 12, Gold);
 		Text(Hero.Def.PassiveDescription, 39, 490, 237, 14, Muted);
@@ -256,11 +258,11 @@ public partial class Main
 		for (int i = 0; i < 3; i++)
 			_itemLabels[i] = Text("", 992, 499 + i * 31, 250, 14);
 		Text("WASD move / Mouse attack\nSpace dodge / E interact\nQ F R skills / 1 2 3 items", 991, 601, 260, 12, Muted);
-		_objective = Text("", 320, 636, 640, 14, new Color("bbc7bc"));
+		_objective = Text("", 320, 636, 640, 14, new Color("b5c8e8"));
 		_objective.HorizontalAlignment = HorizontalAlignment.Center;
 		_bossText = Text("", 370, 117, 540, 15, Gold);
 		_bossText.HorizontalAlignment = HorizontalAlignment.Center;
-		_bossBar = Bar(383, 145, 514, 7, new Color("c78c72"));
+		_bossBar = Bar(383, 145, 514, 7, new Color("c08aff"));
 		Button("Esc  Pause", 1104, 30, 136, ShowPause, 32);
 		UpdateHud();
 	}
@@ -327,8 +329,8 @@ public partial class Main
 		if (Hero == null || Hero.Dead)
 			return;
 		Modal("A moment of quiet", "pause");
-		Text(GameData.Levels[Run.Level].Memory, 148, 149, 970, 24, new Color("c9d1c3"), true);
-		Text("Chapter " + (Run.Level + 1) + " / " + Room.Name + "\n" + Run.Cleared.Count + " / 16 rooms cleared / " + Run.Bosses.Count + " / 4 memories released", 148, 229, 910, 18, Muted);
+		Text(GameData.Levels[Run.Level].Memory, 148, 149, 970, 24, new Color("d8ddff"), true);
+		Text("Chapter " + (Run.Level + 1) + " / " + Room.Name + "\n" + Run.Cleared.Count + " / 32 rooms cleared / " + Run.Bosses.Count + " / 4 memories released", 148, 229, 910, 18, Muted);
 		Button("Return to the journey", 148, 343, 430, Resume, 48, true);
 		Button("Save journey", 607, 343, 430, () => { Save(); Toast("Journey saved."); }, 48);
 		Button("Settings", 148, 409, 430, () => ShowSettings(true), 45);
@@ -353,7 +355,7 @@ public partial class Main
 			float x = i < 6 ? 146 : 644;
 			float y = 224 + i % 6 * 65;
 			int amount = Run.Inventory.GetValueOrDefault(it.Id);
-			Text(it.Name + " x" + amount, x, y, 290, 16, amount > 0 ? new Color("d7dcca") : Muted);
+			Text(it.Name + " x" + amount, x, y, 290, 16, amount > 0 ? new Color("dce8ff") : Muted);
 			Text(it.Description, x, y + 24, 287, 11, Muted);
 			if (it.Kind == "consumable")
 			{
@@ -372,7 +374,7 @@ public partial class Main
 		if (Hero == null)
 			return;
 		Modal("Atlas of memories", "map");
-		Text(GameData.Levels[Run.Level].Name, 148, 137, 940, 21, new Color("cad4c3"), true);
+		Text(GameData.Levels[Run.Level].Name, 148, 137, 940, 21, new Color("d8ddff"), true);
 		Text("You are in " + Room.Name + ". Explore through gates; the atlas does not teleport.", 148, 175, 930, 14, Muted);
 		Vector2[] pos = { new(180, 275), new(390, 275), new(390, 430), new(610, 275), new(610, 430), new(830, 275), new(830, 430), new(1020, 430) };
 		for (int i = 0; i < 8; i++)
@@ -386,7 +388,7 @@ public partial class Main
 		{
 			var r = GameData.Levels[Run.Level].Rooms[i];
 			bool clear = Run.Cleared.Contains(r.Id);
-			Panel(pos[i].X - 38, pos[i].Y - 30, 90, 70, Run.Room == i ? new Color("425749") : clear ? new Color("203b35") : new Color("1e2934"));
+			Panel(pos[i].X - 38, pos[i].Y - 30, 90, 70, Run.Room == i ? new Color("3d4c81") : clear ? new Color("1c494d") : new Color("1e2934"));
 			Text((i + 1).ToString("00") + "\n" + r.Kind.ToUpper(), pos[i].X - 31, pos[i].Y - 22, 88, 11, Run.Room == i ? Gold : Muted);
 			Text(r.Name, pos[i].X - 60, pos[i].Y + 50, 160, 12, Muted);
 		}
@@ -445,31 +447,31 @@ public partial class Main
 	private void ShowDeath()
 	{
 		Modal("The ember has not gone out", "death");
-		Text("Even now, something in you chooses to continue.", 150, 167, 970, 26, new Color("c7cfbf"), true);
+		Text("Even now, something in you chooses to continue.", 150, 167, 970, 26, new Color("dce8ff"), true);
 		Text("Return to the current room with full health and energy.\nThe lantern takes up to 15 gold; your collected keepsakes remain.", 150, 264, 910, 19, Muted);
 		Button("Rise again", 150, 427, 430, Retry, 52, true);
 		Button("Return to title", 611, 427, 430, ShowTitle, 52);
 	}
-	private void ShowEnding()
-	{
-		Active = false;
-		Screen = "ending";
-		_toastTime = 0;
-		if (World != null)
-		{
-			World.QueueFree();
-			World = null;
-			Hero = null;
-		}
-		ResetUi();
-		Text("FIRST TWO LEVELS COMPLETE", 77, 103, 820, 14, Gold);
-		Text("Beyond\nthe Goodbye", 72, 152, 790, 64, new Color("efe4cb"), true);
-		Text("You have reached the end of this two-level edition.\nThe journey continues beyond these rooms.", 79, 327, 770, 22, new Color("d1d8c7"), true);
-		Text("Two-level edition complete / " + Run.ClassId + "\n" + Run.Cleared.Count + " / 16 rooms cleared / " + Run.Chests.Count + " / 4 keepsakes found", 80, 451, 740, 17, Muted);
-		Button("Return to title", 80, 553, 310, ShowTitle, 48, true);
-		Button("Credits", 410, 553, 200, ShowCredits, 48);
-		Sound("clear");
-	}
+    private void ShowEnding()
+    {
+        Active = false;
+        Screen = "ending";
+        _toastTime = 0;
+        if (World != null)
+        {
+            World.QueueFree();
+            World = null;
+            Hero = null;
+        }
+        ResetUi();
+        Text("ALL FOUR MEMORIES RELEASED", 77, 103, 820, 14, Gold);
+        Text("Beyond\nthe Goodbye", 72, 152, 790, 64, new Color("edf4ff"), true);
+        Text("The Keeper of Hours offers no battle and no bargain.\nThe watch stays broken. Their love stays with you.\nYou step outside and carry their light into the morning.", 79, 327, 770, 22, new Color("dce8ff"), true);
+        Text("HOME AGAIN / Journey complete / " + Run.ClassId + "\n" + Run.Cleared.Count + " / 32 rooms cleared / " + Run.Chests.Count + " / 8 keepsakes found", 80, 451, 740, 17, Muted);
+        Button("Return to title", 80, 553, 310, ShowTitle, 48, true);
+        Button("Credits", 410, 553, 200, ShowCredits, 48);
+        Sound("clear");
+    }
 	private void ShowCredits()
 	{
 		Screen = "credits";
