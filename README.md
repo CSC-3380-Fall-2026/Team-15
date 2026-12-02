@@ -22,6 +22,13 @@ Windows (C# build verified).
 - [Class ability designs](class_ability_sheets.pdf)
 - Code standards: [EditorConfig](.editorconfig)
 
+## Designs (PNG)
+
+- [Playable classes](Designs/classes.png)
+- [Regular enemies](Designs/enemies.png)
+- [Chapter bosses](Designs/bosses.png)
+- Room layouts: [Level 1](Designs/level-1-rooms.png), [Level 2](Designs/level-2-rooms.png), [Level 3](Designs/level-3-rooms.png), [Level 4](Designs/level-4-rooms.png)
+
 # How to Run Dev and Test Environment
 
 ## Dependencies
