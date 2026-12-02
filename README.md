@@ -19,7 +19,6 @@ Windows (C# build verified).
 # Important Links
 
 - [Kanban board](https://trello.com/b/pkMnrOM0/beyond-the-last-goodbye)
-- [Class ability designs](class_ability_sheets.pdf)
 - Code standards: [EditorConfig](.editorconfig)
 
 ## Designs (PNG)
