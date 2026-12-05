@@ -20,6 +20,10 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="BeyondTheGoodbye_FourLevelsEditable"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
+[autoload]
+
+AutoSaver="*res://scripts/Save/AutoSaver.cs"
+
 [display]
 
 window/size/viewport_width=1280
