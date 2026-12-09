@@ -68,17 +68,17 @@ The first command should print `git version` followed by a version number. The s
 
 ### 1. Download the completed project
 
-Use the **`final-version` branch** for these instructions. As reviewed on December 3, 2026, it contains the completed four-chapter project. It was merged into `dev` in PR #42, and those two branches have identical files at that point. GitHub's default branch, `main`, still contains only a template README and cannot be used to build the game.
+Use the **`main` branch** for the final submission after PR #46 is merged. If that pull request is still open, the completed project remains on `dev`; wait for the merge before following the `main` download commands below.
 
 In File Explorer, open a folder where you want to keep the project. Click the address bar, type `powershell`, and press **Enter**. This opens PowerShell in that folder. Run:
 
 ```powershell
-git clone --branch final-version https://github.com/CSC-3380-Fall-2026/Team-15.git
+git clone --branch main https://github.com/CSC-3380-Fall-2026/Team-15.git
 cd Team-15
 git branch --show-current
 ```
 
-The clone command downloads the files into a new `Team-15` folder. `cd Team-15` moves PowerShell into it. The last command should print `final-version`.
+The clone command downloads the files into a new `Team-15` folder. `cd Team-15` moves PowerShell into it. The last command should print `main`.
 
 If Git says `Team-15` already exists and is not empty, choose a different parent folder and repeat this step there. Keep any existing work; do not delete it to follow this guide.
 
@@ -158,7 +158,7 @@ Tests use `user://four-level-tests.json`, separate from the normal `user://journ
 | What you see | What to check |
 | --- | --- |
 | `git` or `dotnet` is not recognized | Install the corresponding dependency, then close and reopen PowerShell. |
-| `Project file does not exist` | Repeat step 2. Run the build from the folder containing `BeyondTheGoodbye.csproj`. A clone of `main` does not contain the game. |
+| `Project file does not exist` | Repeat step 2. Run the build from the folder containing `BeyondTheGoodbye.csproj`. Confirm that PR #46 has been merged into `main`. |
 | NuGet restore or SDK download error | Check your internet access to `api.nuget.org`, confirm the .NET SDK is installed, and retry the build. Keep the included `NuGet.Config`. |
 | C# support or .NET assembly errors in Godot | Use Godot **4.7.2 .NET**, keep its `GodotSharp` folder beside the executable, and confirm the C# build succeeds. |
 | Missing imported artwork/audio | Open the project in the editor and let importing finish, or run the headless import command in step 6 before testing. |
@@ -192,14 +192,14 @@ The following commands download a new `Team-15` folder into your home folder. `c
 
 ```sh
 cd "$HOME"
-git clone --branch final-version https://github.com/CSC-3380-Fall-2026/Team-15.git
+git clone --branch main https://github.com/CSC-3380-Fall-2026/Team-15.git
 cd Team-15
 git branch --show-current
 pwd
 ls project.godot BeyondTheGoodbye.csproj Scenes/Main.tscn
 ```
 
-The branch command should print `final-version`. `pwd` prints the full project folder path; keep it for the import step. `ls` should list all three files without errors. `main` is not the completed game branch as of the review date above.
+The branch command should print `main`. `pwd` prints the full project folder path; keep it for the import step. `ls` should list all three files without errors. These instructions require PR #46 to be merged into `main`.
 
 If your home folder already contains a `Team-15` folder, stop before cloning. In Finder, create a new empty folder with a name of your choice. In Terminal, type `cd ` (including the space), drag that new folder into Terminal to insert its path, then press Enter. Run the commands above starting with `git clone`. Do not delete an existing project to follow this guide.
 
